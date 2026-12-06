@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Switchyard</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.mjs"></script>
+</head>
+<body>
+<main>
+  <header class="mast"><p class="kicker">THE DISPATCH DESK</p><h1>Switchyard<span>.</span></h1>
+    <p>Set the points. Send the trains. Every switch flips after a train passes.</p>
+  </header>
+  <nav id="levels" aria-label="Puzzles"></nav>
+  <section class="yard" aria-labelledby="puzzle-name">
+    <header class="yard-head"><h2 id="puzzle-name"></h2><span id="progress"></span></header>
+    <div id="orders" class="orders" aria-label="Train orders"></div>
+    <svg id="map" viewBox="0 0 640 265" role="img" aria-labelledby="map-title">
+      <title id="map-title">Railway schematic</title>
+      <g id="rails"></g><g id="stations"></g><g id="train"></g>
+    </svg>
+    <div class="controls"><div id="switches" aria-label="Switch settings"></div>
+      <details><summary>Hint</summary><p id="hint"></p></details></div>
+    <footer class="actions">
+      <button id="dispatch" class="dispatch" type="button">Dispatch trains</button>
+      <button id="reset" type="button">Reset switches</button>
+      <button id="next" type="button" hidden>Next puzzle</button>
+    </footer>
+    <p id="result" role="status"></p>
+  </section>
+</main>
+</body>
+</html>
