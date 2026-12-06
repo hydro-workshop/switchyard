@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Switchyard browser tests</title>
+<pre id="out">RUNNING</pre>
+<iframe title="Switchyard" style="border:0;width:320px;height:740px"></iframe>
+<script type="module">
+import { simulate, switchIds } from '../model.mjs';
+import { levels } from '../levels.mjs';
+const frame = document.querySelector('iframe'), out = document.querySelector('#out');
+const ok = (condition, message) => { if (!condition) throw new Error(message); };
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const loaded = new Promise(resolve => frame.addEventListener('load',resolve,{once:true}));
+frame.src = '../index.html';
+await loaded;
+const d = frame.contentDocument, $ = id => d.getElementById(id);
+try {
+  ok(d.documentElement.scrollWidth <= 320, 'no horizontal overflow on a phone');
+  ok($('levels').children.length === 6, 'all six levels are available');
+  const reduced = frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  async function run() {
+    $('dispatch').click();
+    for (let i=0; $('dispatch').disabled && i<150; i++) await sleep(50);
+    ok(!$('dispatch').disabled,'dispatch completed');
+  }
+  await run();
+  ok($('result').textContent.includes('Adjust the switches'), 'incorrect plan gives feedback');
+  const gameLevels = reduced ? levels : levels.slice(0,1);
+  for (const [index, level] of gameLevels.entries()) {
+    $('levels').children[index].click();
+    const ids = switchIds(level);
+    const config = Array.from({length:1<<ids.length},(_,mask) =>
+      Object.fromEntries(ids.map((id,i) => [id,Number(Boolean(mask & (1<<i)))]))
+    ).find(initial => simulate(level,initial).solved);
+    for (const [i,id] of ids.entries()) if (config[id] !== (level.set[id] ?? 0)) $('switches').children[i].click();
+    await run();
+    ok($('result').dataset.win === 'true', level.name+' is playable');
+    ok($('rails').querySelector('.blue-route') && $('rails').querySelector('.gold-route'), 'both journeys traced');
+    ok($('progress').textContent.startsWith(String(index+1)), 'progress counts solved levels');
+  }
+  if (!reduced) {
+    $('next').click();
+    ok($('puzzle-name').textContent === 'Two branches','next puzzle');
+  } else {
+    ok($('result').textContent === 'All six puzzles cleared.', 'final result');
+  }
+  $('reset').click();
+  ok($('result').textContent === '' && !$('rails').querySelector('.blue-route'),'reset clears the run');
+  out.textContent = 'PASS: '+(reduced ? 'all six puzzles with reduced motion' : 'real animation and next puzzle');
+} catch (err) {
+  out.textContent = 'FAIL: '+err.message;
+}
+if (location.search === '?report') fetch('/result?'+encodeURIComponent(out.textContent)).catch(()=>{});
+</script>
