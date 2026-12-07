@@ -34,7 +34,24 @@ try {
     for (const [i,id] of ids.entries()) if (config[id] !== (level.set[id] ?? 0)) $('switches').children[i].click();
     await run();
     ok($('result').dataset.win === 'true', level.name+' is playable');
-    ok($('rails').querySelector('.blue-route') && $('rails').querySelector('.gold-route'), 'both journeys traced');
+    const blue = $('blue-trace'), gold = $('gold-trace');
+    ok(blue.firstElementChild && gold.firstElementChild, 'both journeys traced');
+    if (index === 0) {
+      const shared = '[data-from="IN"][data-to="A"]';
+      const blueStroke = blue.querySelector(shared), goldStroke = gold.querySelector(shared);
+      ok(blueStroke && goldStroke && blueStroke.getAttribute('d') === goldStroke.getAttribute('d'),
+        'both traces render on the shared approach');
+      const css = el => frame.contentWindow.getComputedStyle(el);
+      ok(css(blueStroke).stroke !== css(goldStroke).stroke &&
+        css(blueStroke).strokeDasharray === 'none' && css(goldStroke).strokeDasharray !== 'none' &&
+        blue.nextElementSibling === gold, 'shared track is solid Blue under dashed Gold');
+      ok(blue.querySelector('[data-to="SOUTH"]') && !gold.querySelector('[data-to="SOUTH"]') &&
+        gold.querySelector('[data-to="NORTH"]') && !blue.querySelector('[data-to="NORTH"]'), 'separate branches remain distinct');
+      $('switches').firstElementChild.click();
+      ok(!blue.childElementCount && !gold.childElementCount, 'editing clears both traces');
+      $('switches').firstElementChild.click();
+      await run();
+    }
     ok($('progress').textContent.startsWith(String(index+1)), 'progress counts solved levels');
   }
   if (!reduced) {
@@ -44,7 +61,17 @@ try {
     ok($('result').textContent === 'All six puzzles cleared.', 'final result');
   }
   $('reset').click();
-  ok($('result').textContent === '' && !$('rails').querySelector('.blue-route'),'reset clears the run');
+  ok($('result').textContent === '' && !$('blue-trace').childElementCount && !$('gold-trace').childElementCount,
+    'reset clears both traces');
+  if (reduced) {
+    $('levels').children[3].click();
+    ok($('orders').textContent.includes('Blue from In1') && $('orders').textContent.includes('Gold from In2'),
+      'orders show both starting points');
+    $('switches').children[3].click();
+    $('switches').children[4].click();
+    await run();
+    ok($('result').textContent.includes('Blue reached North but missed D'), 'feedback names the missed junction');
+  }
   out.textContent = 'PASS: '+(reduced ? 'all six puzzles with reduced motion' : 'real animation and next puzzle');
 } catch (err) {
   out.textContent = 'FAIL: '+err.message;

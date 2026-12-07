@@ -35,7 +35,8 @@ function showPoints(s = settings) {
 }
 function clearRun() {
   $('train').replaceChildren();
-  for (const path of rail.values()) path.classList.remove('blue-route','gold-route');
+  $('blue-trace').replaceChildren();
+  $('gold-trace').replaceChildren();
   $('next').hidden = true;
   say();
 }
@@ -91,10 +92,10 @@ function load(n) {
   settings = {...level.set};
   $('puzzle-name').textContent = level.name;
   $('hint').textContent = level.hint;
-  $('orders').replaceChildren(...level.orders.map(({destination,via},i) => {
+  $('orders').replaceChildren(...level.orders.map(({start,destination,via},i) => {
     const item = make('p');
     item.style.setProperty('--train',trainColor[i]);
-    item.append(make('strong',(i+1) + ' ' + names[i]),' to '+stopName(destination)+(via.length?' via '+via.join(', '):''));
+    item.append(make('strong',(i+1) + ' ' + names[i]),' from '+stopName(start)+' to '+stopName(destination)+(via.length?' via '+via.join(', '):''));
     return item;
   }));
   document.querySelector('details').open = false;
@@ -135,7 +136,8 @@ async function dispatch() {
       if (!reduced) $('train').replaceChildren(token);
       for (const {from,to,flip} of route.steps) {
         const path = rail.get(edge(from,to));
-        path.classList.add(i === 0 ? 'blue-route' : 'gold-route');
+        const kind = i === 0 ? 'blue' : 'gold';
+        $(kind+'-trace').append(svg('path',{d:path.getAttribute('d'),class:'route '+kind+'-route','data-from':from,'data-to':to}));
         if (!reduced) await glide(path,token);
         if (flip !== null) { draft[from] = flip; showPoints(draft); }
       }
@@ -146,8 +148,10 @@ async function dispatch() {
       say(visits.size === levels.length ? 'All six puzzles cleared.' : 'Both trains made their stops.',true);
       $('next').hidden = index === levels.length-1;
     } else {
-      say(routes.map((r,i) => names[i]+' reached '+stopName(r.arrived)+
-        (r.correct ? ' ✓' : r.arrived === level.orders[i].destination ? ' but missed a required junction' : '')).join(' · ')+'. Adjust the switches and try again.');
+      say(routes.map((r,i) => {
+        const missed = level.orders[i].via.filter(id => !r.path.includes(id));
+        return names[i]+' reached '+stopName(r.arrived)+(missed.length?' but missed '+missed.join(', '):'')+(r.correct?' ✓':'');
+      }).join(' · ')+'. Adjust the switches and try again.');
     }
     showPoints();
   } finally {

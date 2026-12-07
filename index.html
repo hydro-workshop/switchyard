@@ -19,8 +19,9 @@
     <div id="orders" class="orders" aria-label="Train orders"></div>
     <svg id="map" viewBox="0 0 640 265" role="img" aria-labelledby="map-title">
       <title id="map-title">Railway schematic</title>
-      <g id="rails"></g><g id="stations"></g><g id="train"></g>
+      <g id="rails"></g><g id="blue-trace" aria-hidden="true"></g><g id="gold-trace" aria-hidden="true"></g><g id="stations"></g><g id="train"></g>
     </svg>
+    <p class="map-key"><span class="blue-key">1 Blue</span><span class="gold-key">2 Gold</span><span>Tracks join only at marked points.</span></p>
     <div class="controls"><div id="switches" aria-label="Switch settings"></div>
       <details><summary>Hint</summary><p id="hint"></p></details></div>
     <footer class="actions">

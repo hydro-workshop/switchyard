@@ -25,8 +25,14 @@ h2 { font-size:clamp(1.2rem,4vw,1.65rem); letter-spacing:-.03em; }
 #map { display:block; width:100%; height:auto; background:#071012; }
 .rail { fill:none; stroke:#345153; stroke-width:4; stroke-linecap:round; }
 .rail.selected { stroke:var(--active); }
-.rail.blue-route { stroke:var(--blue); stroke-width:5; }
-.rail.gold-route { stroke:var(--gold); stroke-width:5; stroke-dasharray:5 6; }
+.route { fill:none; stroke-linecap:round; stroke-width:6; pointer-events:none; }
+.blue-route { stroke:var(--blue); }
+.gold-route { stroke:var(--gold); stroke-dasharray:7 10; }
+.map-key { display:flex; flex-wrap:wrap; gap:.18rem .8rem; margin:.5rem clamp(.75rem,3vw,1.35rem) 0; color:var(--muted); font-size:.8rem; }
+.map-key > :first-child { color:var(--blue); }
+.map-key > :nth-child(2) { color:var(--gold); }
+.map-key :is(.blue-key,.gold-key)::before { content:""; display:inline-block; width:1.15em; margin-inline-end:.3em; border-top:2px solid currentColor; vertical-align:middle; }
+.map-key .gold-key::before { border-top-style:dashed; }
 .map-node { fill:#102225; stroke:#b8d3ca; stroke-width:2; }
 .map-node.switch { fill:#27414a; }
 .map-name { fill:var(--text); font:700 19px ui-monospace,monospace; text-anchor:middle; dominant-baseline:central; }
