@@ -49,4 +49,10 @@ details p { margin-block-start:.25rem; }
 .dispatch { color:#13210d; background:var(--signal); border-color:var(--signal); font-weight:750; }
 #result { min-height:2.6rem; padding-block:.55rem .8rem; color:var(--muted); }
 #result[data-win=true] { color:var(--signal); }
+#run-log { margin:0 clamp(.75rem,3vw,1.35rem) 1rem; border-block-start:1px solid var(--line); padding-block-start:.55rem; }
+#log-title { margin:0 0 .35rem; font:700 .78rem/1.5 ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; }
+#log-entries { display:grid; margin:0; padding-inline-start:1.45rem; gap:.35rem 1.8rem; color:var(--muted); font-size:.86rem; }
+#log-entries li::marker { color:var(--train); font-weight:700; }
+#log-entries strong { color:var(--train); }
+@media (min-width:620px) { #log-entries { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:400px) { .actions button { padding-inline:.55rem; } .orders { display:grid; } }

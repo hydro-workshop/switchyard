@@ -38,7 +38,23 @@ function clearRun() {
   $('blue-trace').replaceChildren();
   $('gold-trace').replaceChildren();
   $('next').hidden = true;
+  $('run-log').hidden = true;
+  $('log-entries').replaceChildren();
   say();
+}
+function showRunLog(routes) {
+  $('log-entries').replaceChildren(...routes.map(({path,steps},i) => {
+    const item = make('li');
+    item.style.setProperty('--train',trainColor[i]);
+    const journey = make('p');
+    journey.append(make('strong',names[i]), ': '+path.map(stopName).join(' → '));
+    item.append(journey);
+    const changes = steps.filter(step => step.flip !== null).map(({from,flip}) =>
+      from+' to '+stopName(level.nodes[from].to[flip]));
+    if (changes.length) item.append(make('p','Flipped '+changes.join(', ')+'.'));
+    return item;
+  }));
+  $('run-log').hidden = false;
 }
 function drawMap() {
   $('rails').replaceChildren();
@@ -143,6 +159,7 @@ async function dispatch() {
       }
     }
     $('train').replaceChildren();
+    showRunLog(routes);
     if (solved) {
       visits.add(index); paintNav();
       say(visits.size === levels.length ? 'All six puzzles cleared.' : 'Both trains made their stops.',true);

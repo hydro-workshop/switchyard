@@ -12,9 +12,12 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const loaded = new Promise(resolve => frame.addEventListener('load',resolve,{once:true}));
 frame.src = '../index.html';
 await loaded;
+const desktop = new URLSearchParams(location.search).has('desktop');
+if (desktop) frame.style.width = '900px';
 const d = frame.contentDocument, $ = id => d.getElementById(id);
 try {
-  ok(d.documentElement.scrollWidth <= 320, 'no horizontal overflow on a phone');
+  ok(d.documentElement.scrollWidth <= (desktop ? 900 : 320), 'no horizontal overflow');
+  ok($('run-log').hidden, 'no log before dispatch');
   ok($('levels').children.length === 6, 'all six levels are available');
   const reduced = frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches;
   async function run() {
@@ -36,7 +39,17 @@ try {
     ok($('result').dataset.win === 'true', level.name+' is playable');
     const blue = $('blue-trace'), gold = $('gold-trace');
     ok(blue.firstElementChild && gold.firstElementChild, 'both journeys traced');
+    const log = $('log-entries').children, expected = simulate(level,config).routes;
+    ok(!$('run-log').hidden && log.length === 2, 'both train logs visible');
+    for (const [i,route] of expected.entries()) {
+      const text = log[i].textContent.toLowerCase();
+      ok(text.includes(route.path.join(' → ').toLowerCase()), 'log gives the full journey');
+      for (const {from,flip} of route.steps) if (flip !== null)
+        ok(text.includes((from+' to '+level.nodes[from].to[flip]).toLowerCase()), 'log names the post-pass branch');
+    }
     if (index === 0) {
+      ok(log[0].textContent.includes('Flipped A to North') &&
+        log[1].textContent.includes('Gold: In → A → North'), 'log explains why Gold took North');
       const shared = '[data-from="IN"][data-to="A"]';
       const blueStroke = blue.querySelector(shared), goldStroke = gold.querySelector(shared);
       ok(blueStroke && goldStroke && blueStroke.getAttribute('d') === goldStroke.getAttribute('d'),
@@ -49,6 +62,7 @@ try {
         gold.querySelector('[data-to="NORTH"]') && !blue.querySelector('[data-to="NORTH"]'), 'separate branches remain distinct');
       $('switches').firstElementChild.click();
       ok(!blue.childElementCount && !gold.childElementCount, 'editing clears both traces');
+      ok($('run-log').hidden && !log.length, 'editing clears the old log');
       $('switches').firstElementChild.click();
       await run();
     }
@@ -63,6 +77,7 @@ try {
   $('reset').click();
   ok($('result').textContent === '' && !$('blue-trace').childElementCount && !$('gold-trace').childElementCount,
     'reset clears both traces');
+  ok($('run-log').hidden && !$('log-entries').childElementCount, 'reset clears the old log');
   if (reduced) {
     $('levels').children[3].click();
     ok($('orders').textContent.includes('Blue from In1') && $('orders').textContent.includes('Gold from In2'),
@@ -71,10 +86,11 @@ try {
     $('switches').children[4].click();
     await run();
     ok($('result').textContent.includes('Blue reached North but missed D'), 'feedback names the missed junction');
+    ok(!$('run-log').hidden && $('log-entries').textContent.includes('Blue: In1'), 'failed routes have a log');
   }
   out.textContent = 'PASS: '+(reduced ? 'all six puzzles with reduced motion' : 'real animation and next puzzle');
 } catch (err) {
   out.textContent = 'FAIL: '+err.message;
 }
-if (location.search === '?report') fetch('/result?'+encodeURIComponent(out.textContent)).catch(()=>{});
+if (new URLSearchParams(location.search).has('report')) fetch('/result?'+encodeURIComponent(out.textContent)).catch(()=>{});
 </script>
