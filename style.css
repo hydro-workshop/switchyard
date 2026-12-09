@@ -9,9 +9,9 @@ h1 { font-size:clamp(2.9rem,8vw,5.5rem); letter-spacing:-.08em; line-height:1.04
 h1 span { color:var(--signal); }
 .mast > :last-child { max-width:38rem; color:var(--muted); }
 button { min-height:2.65rem; border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:.38rem; font:inherit; padding:.42rem .72rem; cursor:pointer; }
-button:hover:not(:disabled) { border-color:var(--signal); }
+button:hover:not(:disabled,[aria-disabled=true]) { border-color:var(--signal); }
 button:focus-visible,summary:focus-visible { outline:2px solid var(--signal); outline-offset:3px; }
-button:disabled { opacity:.65; cursor:default; }
+button:is(:disabled,[aria-disabled=true]) { opacity:.65; cursor:default; }
 nav { display:flex; flex-wrap:wrap; gap:.38rem; margin-block-end:.65rem; }
 nav button { min-width:2.65rem; font-variant-numeric:tabular-nums; }
 nav button[aria-current=true] { border-color:var(--signal); color:var(--signal); }
@@ -55,4 +55,8 @@ details p { margin-block-start:.25rem; }
 #log-entries li::marker { color:var(--train); font-weight:700; }
 #log-entries strong { color:var(--train); }
 @media (min-width:620px) { #log-entries { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width:400px) { .actions button { padding-inline:.55rem; } .orders { display:grid; } }
+@media (max-width:400px) {
+  .actions button { padding-inline:.55rem; }
+  .orders { display:grid; }
+  .map-name,.station-name { font-size:24px; }
+}

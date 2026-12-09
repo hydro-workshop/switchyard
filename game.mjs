@@ -133,7 +133,10 @@ function glide(path, token) {
 }
 function lock(on) {
   running = on;
-  [...nav, ...buttons.values(), $('dispatch'), $('reset')].forEach(button => button.disabled = on);
+  [...nav, ...buttons.values(), $('reset')].forEach(button => button.disabled = on);
+  // Keep keyboard focus on Dispatch while its running guard rejects repeats.
+  if (on) $('dispatch').setAttribute('aria-disabled','true');
+  else $('dispatch').removeAttribute('aria-disabled');
 }
 async function dispatch() {
   if (running) return;

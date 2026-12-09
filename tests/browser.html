@@ -21,15 +21,34 @@ try {
   ok($('levels').children.length === 6, 'all six levels are available');
   const reduced = frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches;
   async function run() {
-    $('dispatch').click();
-    for (let i=0; $('dispatch').disabled && i<150; i++) await sleep(50);
-    ok(!$('dispatch').disabled,'dispatch completed');
+    const button = $('dispatch');
+    const busy = () => button.getAttribute('aria-disabled') === 'true';
+    button.focus();
+    ok(d.activeElement === button, 'Dispatch initially has keyboard focus');
+    button.click();
+    if (!reduced) {
+      ok(busy() && d.activeElement === button, 'Dispatch keeps focus during animation');
+      const firstToken = $('train').firstElementChild;
+      button.click();
+      ok(firstToken === $('train').firstElementChild, 'repeat activation does not restart a run');
+    }
+    for (let i=0; busy() && i<150; i++) await sleep(50);
+    ok(!busy(),'dispatch completed');
+    ok(d.activeElement === button, 'Dispatch keeps focus after the run');
   }
   await run();
   ok($('result').textContent.includes('Adjust the switches'), 'incorrect plan gives feedback');
   const gameLevels = reduced ? levels : levels.slice(0,1);
   for (const [index, level] of gameLevels.entries()) {
     $('levels').children[index].click();
+    const map = $('map');
+    const mapBox = map.getBoundingClientRect();
+    const labels = [...map.querySelectorAll('#stations text')];
+    for (const label of labels) {
+      const box = label.getBoundingClientRect();
+      ok(box.left >= mapBox.left && box.right <= mapBox.right &&
+        box.top >= mapBox.top && box.bottom <= mapBox.bottom, 'map label stays visible: '+label.textContent);
+    }
     const ids = switchIds(level);
     const config = Array.from({length:1<<ids.length},(_,mask) =>
       Object.fromEntries(ids.map((id,i) => [id,Number(Boolean(mask & (1<<i)))]))
@@ -71,6 +90,7 @@ try {
   if (!reduced) {
     $('next').click();
     ok($('puzzle-name').textContent === 'Two branches','next puzzle');
+    ok(d.activeElement === $('levels').children[1], 'Next moves focus to the selected puzzle');
   } else {
     ok($('result').textContent === 'All six puzzles cleared.', 'final result');
   }
