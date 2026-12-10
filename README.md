@@ -2,7 +2,7 @@
 
 A small, silent browser puzzle about a railway yard that changes with every train. Set the points, dispatch Blue and then Gold, and get both to their assigned platforms. A switch flips immediately after a train passes it. Some routes also have to visit particular junctions. The run log shows where each train went and which way it left the switches set.
 
-The six puzzles run entirely in the browser. There are no accounts, sound, external packages, or network calls after the page has loaded. The game supports keyboard controls and honours the system's reduced-motion setting.
+The six puzzles run entirely in the browser. There are no accounts, sound, external packages, or network calls after the page has loaded. The game supports keyboard controls and honours the system's reduced-motion setting. Solved puzzles are saved in this browser, and reopening the game takes you to the first unfinished puzzle.
 
 ## Run locally
 

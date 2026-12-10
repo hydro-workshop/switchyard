@@ -9,7 +9,20 @@ const svg = (tag, attrs) => {
   return element;
 };
 const trainColor = ['var(--blue)','var(--gold)'];
-const visits = new Set(), rail = new Map(), buttons = new Map();
+const progressKey = 'switchyard.progress.v1';
+function readProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(progressKey));
+    if (Array.isArray(saved)) return saved.filter(n => Number.isInteger(n) && n >= 0 && n < levels.length);
+  } catch { /* Storage may be blocked or corrupt. Keep the game playable. */ }
+  return [];
+}
+const visits = new Set(readProgress()), rail = new Map(), buttons = new Map();
+function saveProgress() {
+  try {
+    localStorage.setItem(progressKey, JSON.stringify([...visits]));
+  } catch { /* Progress still works for this session. */ }
+}
 const nav = [];
 let index = 0, level, settings, running = false;
 const point = id => {
@@ -164,7 +177,7 @@ async function dispatch() {
     $('train').replaceChildren();
     showRunLog(routes);
     if (solved) {
-      visits.add(index); paintNav();
+      visits.add(index); saveProgress(); paintNav();
       say(visits.size === levels.length ? 'All six puzzles cleared.' : 'Both trains made their stops.',true);
       $('next').hidden = index === levels.length-1;
     } else {
@@ -187,4 +200,5 @@ levels.forEach((_,i) => {
 $('dispatch').addEventListener('click',dispatch);
 $('reset').addEventListener('click',() => { settings={...level.set}; clearRun(); showPoints(); });
 $('next').addEventListener('click',() => { load(index+1); nav[index].focus(); });
-load(0);
+const unfinished = levels.findIndex((_, n) => !visits.has(n));
+load(unfinished >= 0 ? unfinished : levels.length - 1);
